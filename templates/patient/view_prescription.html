@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Prescription Details</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: Arial; background: #f4f4f4; }
+        .navbar { background: #4CAF50; color: white; padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; }
+        .navbar h2 { font-size: 24px; }
+        .navbar .nav-links { display: flex; gap: 20px; }
+        .navbar a { color: white; text-decoration: none; padding: 8px 16px; background: rgba(255,255,255,0.2); border-radius: 5px; }
+        
+        .container { max-width: 900px; margin: 30px auto; padding: 0 20px; }
+        .prescription { background: white; padding: 40px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .prescription h1 { color: #333; margin-bottom: 30px; border-bottom: 3px solid #4CAF50; padding-bottom: 10px; }
+        
+        .info-section { margin-bottom: 30px; }
+        .info-section h2 { color: #4CAF50; font-size: 20px; margin-bottom: 15px; }
+        .info-section p { color: #666; margin-bottom: 8px; line-height: 1.6; }
+        
+        .medicines { list-style: none; }
+        .medicine-item { background: #f9f9f9; padding: 15px; border-radius: 5px; margin-bottom: 10px; border-left: 4px solid #4CAF50; }
+        .medicine-item h4 { color: #333; margin-bottom: 5px; }
+        .medicine-item p { color: #666; font-size: 14px; }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <h2>🏥 Hospital Management</h2>
+        <div class="nav-links">
+            <a href="{{ url_for('patient_dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('patient_appointments') }}">Appointments</a>
+            <a href="{{ url_for('patient_prescriptions') }}">Prescriptions</a>
+            <a href="{{ url_for('patient_profile') }}">Profile</a>
+            <a href="{{ url_for('logout') }}">Logout</a>
+        </div>
+    </div>
+    
+    <div class="container">
+        <div class="prescription">
+            <h1>💊 Prescription Details</h1>
+            
+            <div class="info-section">
+                <h2>Doctor Information</h2>
+                <p><strong>Name:</strong> Dr. {{ prescription.doctor.user.name }}</p>
+                <p><strong>Specialization:</strong> {{ prescription.doctor.specialization }}</p>
+                <p><strong>Date:</strong> {{ prescription.created_at.strftime('%B %d, %Y') }}</p>
+            </div>
+            
+            <div class="info-section">
+                <h2>Diagnosis</h2>
+                <p>{{ prescription.diagnosis }}</p>
+            </div>
+            
+            <div class="info-section">
+                <h2>Medicines</h2>
+                <ul class="medicines">
+                    {% for med in prescription.medicines %}
+                    <li class="medicine-item">
+                        <h4>{{ med.name }}</h4>
+                        <p><strong>Dosage:</strong> {{ med.dosage }}</p>
+                        <p><strong>Frequency:</strong> {{ med.frequency }}</p>
+                        <p><strong>Duration:</strong> {{ med.duration_days }} days</p>
+                        <p><strong>Start Date:</strong> {{ med.start_date }}</p>
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+            
+            {% if prescription.notes %}
+            <div class="info-section">
+                <h2>Additional Notes</h2>
+                <p>{{ prescription.notes }}</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My Patients</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: Arial; background: #f4f4f4; }
+        
+        .navbar { background: #2196F3; color: white; padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; }
+        .navbar h2 { font-size: 24px; }
+        .navbar .nav-links { display: flex; gap: 20px; }
+        .navbar a { color: white; text-decoration: none; padding: 8px 16px; background: rgba(255,255,255,0.2); border-radius: 5px; }
+        
+        .container { max-width: 1200px; margin: 30px auto; padding: 0 20px; }
+        .header { background: white; padding: 25px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); margin-bottom: 20px; }
+        .header h1 { color: #333; margin-bottom: 15px; }
+        
+        .search-box { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 5px; font-size: 14px; }
+        
+        .patients-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
+        .patient-card { background: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); transition: 0.3s; }
+        .patient-card:hover { box-shadow: 0 4px 15px rgba(0,0,0,0.15); }
+        .patient-card h3 { color: #333; margin-bottom: 10px; }
+        .patient-card p { color: #666; margin-bottom: 5px; font-size: 14px; }
+        .badge { display: inline-block; padding: 4px 8px; background: #e3f2fd; color: #2196F3; border-radius: 3px; font-size: 12px; margin-right: 5px; }
+        .btn { padding: 10px 20px; background: #2196F3; color: white; text-decoration: none; border-radius: 5px; display: inline-block; margin-top: 10px; }
+        .btn:hover { background: #0b7dda; }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <h2>🏥 Hospital Management - Doctor</h2>
+        <div class="nav-links">
+            <a href="{{ url_for('doctor_dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('doctor_appointments') }}">Appointments</a>
+            <a href="{{ url_for('doctor_patients') }}">Patients</a>
+            <a href="{{ url_for('doctor_alerts') }}">Alerts</a>
+            <a href="{{ url_for('doctor_profile') }}">Profile</a>
+            <a href="{{ url_for('logout') }}">Logout</a>
+        </div>
+    </div>
+    
+    <div class="container">
+        <div class="header">
+            <h1>👥 My Patients</h1>
+            <form method="GET">
+                <input type="text" name="search" class="search-box" placeholder="Search patients by name..." value="{{ request.args.get('search', '') }}">
+            </form>
+        </div>
+        
+        {% if patients %}
+        <div class="patients-grid">
+            {% for patient in patients %}
+            <div class="patient-card">
+                <h3>{{ patient.user.name }}</h3>
+                <p><strong>Email:</strong> {{ patient.user.email }}</p>
+                <p><strong>Phone:</strong> {{ patient.user.phone }}</p>
+                {% if patient.blood_group %}
+                    <p><strong>Blood Group:</strong> <span class="badge">{{ patient.blood_group }}</span></p>
+                {% endif %}
+                {% if patient.allergies %}
+                    <p><strong>Allergies:</strong> {{ patient.allergies|join(', ') }}</p>
+                {% endif %}
+                <a href="{{ url_for('view_patient', patient_id=patient.id) }}" class="btn">View Details</a>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div style="background: white; padding: 40px; border-radius: 10px; text-align: center; color: #666;">
+            <p>No patients found. Patients will appear here once they book appointments with you.</p>
+        </div>
+        {% endif %}
+    </div>
+</body>
+</html>

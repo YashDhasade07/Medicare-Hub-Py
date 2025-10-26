@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My Appointments</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: Arial; background: #f4f4f4; }
+        .navbar { background: #2196F3; color: white; padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; }
+        .navbar h2 { font-size: 24px; }
+        .navbar .nav-links { display: flex; gap: 20px; }
+        .navbar a { color: white; text-decoration: none; padding: 8px 16px; background: rgba(255,255,255,0.2); border-radius: 5px; }
+        
+        .container { max-width: 1200px; margin: 30px auto; padding: 0 20px; }
+        .header { background: white; padding: 25px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); margin-bottom: 20px; }
+        .header h1 { color: #333; }
+        
+        .tabs { display: flex; gap: 10px; margin-top: 20px; }
+        .tab { padding: 10px 20px; background: #e3f2fd; color: #2196F3; border: none; border-radius: 5px; cursor: pointer; font-size: 14px; }
+        .tab.active { background: #2196F3; color: white; }
+        
+        .appointments { background: white; padding: 25px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .appointment-card { border: 1px solid #ddd; padding: 20px; border-radius: 8px; margin-bottom: 15px; }
+        .appointment-card h3 { color: #333; margin-bottom: 10px; }
+        .appointment-card p { color: #666; margin-bottom: 5px; }
+        .status { display: inline-block; padding: 5px 15px; border-radius: 5px; font-size: 12px; font-weight: bold; margin-top: 10px; }
+        .status-pending { background: #fff3cd; color: #856404; }
+        .status-completed { background: #d4edda; color: #155724; }
+        .status-cancelled { background: #f8d7da; color: #721c24; }
+        
+        .btn { padding: 10px 20px; background: #4CAF50; color: white; text-decoration: none; border-radius: 5px; display: inline-block; margin-top: 10px; }
+        .btn:hover { background: #45a049; }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <h2>🏥 Hospital Management - Doctor</h2>
+        <div class="nav-links">
+            <a href="{{ url_for('doctor_dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('doctor_appointments') }}">Appointments</a>
+            <a href="{{ url_for('doctor_patients') }}">Patients</a>
+            <a href="{{ url_for('doctor_alerts') }}">Alerts</a>
+            <a href="{{ url_for('doctor_profile') }}">Profile</a>
+            <a href="{{ url_for('logout') }}">Logout</a>
+        </div>
+    </div>
+    
+    <div class="container">
+        <div class="header">
+            <h1>📅 My Appointments</h1>
+            <div class="tabs">
+                <button class="tab active" onclick="filterAppointments('all')">All</button>
+                <button class="tab" onclick="filterAppointments('pending')">Pending</button>
+                <button class="tab" onclick="filterAppointments('completed')">Completed</button>
+                <button class="tab" onclick="filterAppointments('cancelled')">Cancelled</button>
+            </div>
+        </div>
+        
+        <div class="appointments" id="appointments-container">
+            {% if appointments %}
+                {% for apt in appointments %}
+                <div class="appointment-card" data-status="{{ apt.status }}">
+                    <h3>{{ apt.patient.user.name }}</h3>
+                    <p><strong>Date & Time:</strong> {{ apt.appointment_date.strftime('%B %d, %Y at %I:%M %p') }}</p>
+                    <p><strong>Reason:</strong> {{ apt.reason }}</p>
+                    <p><strong>Contact:</strong> {{ apt.patient.user.phone }}</p>
+                    <span class="status status-{{ apt.status }}">{{ apt.status.upper() }}</span>
+                    
+                    <a href="{{ url_for('view_patient', patient_id=apt.patient.id) }}" class="btn">View Patient Details</a>
+                    {% if apt.status == 'pending' %}
+                        <a href="{{ url_for('add_prescription', patient_id=apt.patient.id) }}" class="btn" style="background: #2196F3;">Add Prescription</a>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            {% else %}
+                <p style="text-align: center; color: #666; padding: 40px;">No appointments scheduled.</p>
+            {% endif %}
+        </div>
+    </div>
+    
+    <script>
+        function filterAppointments(status) {
+            const cards = document.querySelectorAll('.appointment-card');
+            const tabs = document.querySelectorAll('.tab');
+            
+            // Update active tab
+            tabs.forEach(tab => tab.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            // Filter cards
+            cards.forEach(card => {
+                if (status === 'all' || card.dataset.status === status) {
+                    card.style.display = 'block';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+    </script>
+</body>
+</html>

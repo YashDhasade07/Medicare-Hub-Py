@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Add Prescription</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: Arial; background: #f4f4f4; }
+        .navbar { background: #2196F3; color: white; padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; }
+        .navbar h2 { font-size: 24px; }
+        .navbar .nav-links { display: flex; gap: 20px; }
+        .navbar a { color: white; text-decoration: none; padding: 8px 16px; background: rgba(255,255,255,0.2); border-radius: 5px; }
+        
+        .container { max-width: 900px; margin: 30px auto; padding: 0 20px; }
+        .form-container { background: white; padding: 30px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .form-container h1 { color: #333; margin-bottom: 30px; }
+        
+        .patient-info { background: #e3f2fd; padding: 15px; border-radius: 5px; margin-bottom: 25px; }
+        .patient-info h3 { color: #2196F3; margin-bottom: 10px; }
+        
+        .form-group { margin-bottom: 20px; }
+        label { display: block; margin-bottom: 8px; color: #555; font-weight: bold; }
+        input, select, textarea { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 5px; font-size: 14px; }
+        textarea { resize: vertical; min-height: 100px; }
+        
+        .medicines-section { border: 2px solid #2196F3; padding: 20px; border-radius: 10px; margin-bottom: 20px; }
+        .medicines-section h3 { color: #2196F3; margin-bottom: 15px; }
+        
+        .medicine-item { background: #f9f9f9; padding: 15px; border-radius: 5px; margin-bottom: 15px; position: relative; }
+        .medicine-item h4 { color: #333; margin-bottom: 10px; }
+        .remove-btn { position: absolute; top: 10px; right: 10px; background: #f44336; color: white; border: none; padding: 5px 10px; border-radius: 5px; cursor: pointer; }
+        .remove-btn:hover { background: #da190b; }
+        
+        .btn { padding: 14px 28px; background: #4CAF50; color: white; border: none; border-radius: 5px; font-size: 16px; cursor: pointer; }
+        .btn:hover { background: #45a049; }
+        .btn-secondary { background: #2196F3; }
+        .btn-secondary:hover { background: #0b7dda; }
+        
+        .medicine-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        
+        @media (max-width: 768px) {
+            .medicine-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <h2>🏥 Hospital Management - Doctor</h2>
+        <div class="nav-links">
+            <a href="{{ url_for('doctor_dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('doctor_appointments') }}">Appointments</a>
+            <a href="{{ url_for('doctor_patients') }}">Patients</a>
+            <a href="{{ url_for('doctor_alerts') }}">Alerts</a>
+            <a href="{{ url_for('doctor_profile') }}">Profile</a>
+            <a href="{{ url_for('logout') }}">Logout</a>
+        </div>
+    </div>
+    
+    <div class="container">
+        <div class="form-container">
+            <h1>💊 Add Prescription</h1>
+            
+            <div class="patient-info">
+                <h3>Patient: {{ patient.user.name }}</h3>
+                <p><strong>Blood Group:</strong> {{ patient.blood_group or 'Not specified' }}</p>
+                {% if patient.allergies %}
+                    <p><strong>⚠️ Allergies:</strong> <span style="color: #d32f2f;">{{ patient.allergies|join(', ') }}</span></p>
+                {% endif %}
+            </div>
+            
+            <form method="POST" id="prescriptionForm">
+                {% if pending_appointments %}
+                <div class="form-group">
+                    <label>Link to Appointment (Optional)</label>
+                    <select name="appointment_id">
+                        <option value="">Select appointment...</option>
+                        {% for apt in pending_appointments %}
+                            <option value="{{ apt.id }}">{{ apt.appointment_date.strftime('%B %d, %Y') }} - {{ apt.reason }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                {% endif %}
+                
+                <div class="form-group">
+                    <label>Diagnosis</label>
+                    <textarea name="diagnosis" required placeholder="Enter diagnosis..."></textarea>
+                </div>
+                
+                <div class="medicines-section">
+                    <h3>Medicines</h3>
+                    <div id="medicines-container">
+                        <div class="medicine-item">
+                            <h4>Medicine 1</h4>
+                            <div class="form-group">
+                                <label>Medicine Name</label>
+                                <input type="text" name="medicine_name[]" required>
+                            </div>
+                            <div class="medicine-grid">
+                                <div class="form-group">
+                                    <label>Dosage</label>
+                                    <input type="text" name="dosage[]" placeholder="e.g., 500mg" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Frequency</label>
+                                    <input type="text" name="frequency[]" placeholder="e.g., Twice daily" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Duration (days)</label>
+                                    <input type="number" name="duration[]" min="1" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Start Date</label>
+                                    <input type="date" name="start_date[]" required>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <button type="button" class="btn btn-secondary" onclick="addMedicine()">+ Add Another Medicine</button>
+                </div>
+                
+                <div class="form-group">
+                    <label>Additional Notes (Optional)</label>
+                    <textarea name="notes" placeholder="Any additional instructions..."></textarea>
+                </div>
+                
+                <button type="submit" class="btn">Save Prescription</button>
+            </form>
+        </div>
+    </div>
+    
+    <script>
+        let medicineCount = 1;
+        
+        function addMedicine() {
+            medicineCount++;
+            const container = document.getElementById('medicines-container');
+            const medicineHTML = `
+                <div class="medicine-item" id="medicine-${medicineCount}">
+                    <button type="button" class="remove-btn" onclick="removeMedicine(${medicineCount})">Remove</button>
+                    <h4>Medicine ${medicineCount}</h4>
+                    <div class="form-group">
+                        <label>Medicine Name</label>
+                        <input type="text" name="medicine_name[]" required>
+                    </div>
+                    <div class="medicine-grid">
+                        <div class="form-group">
+                            <label>Dosage</label>
+                            <input type="text" name="dosage[]" placeholder="e.g., 500mg" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Frequency</label>
+                            <input type="text" name="frequency[]" placeholder="e.g., Twice daily" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Duration (days)</label>
+                            <input type="number" name="duration[]" min="1" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Start Date</label>
+                            <input type="date" name="start_date[]" required>
+                        </div>
+                    </div>
+                </div>
+            `;
+            container.insertAdjacentHTML('beforeend', medicineHTML);
+        }
+        
+        function removeMedicine(id) {
+            const element = document.getElementById(`medicine-${id}`);
+            if (element) {
+                element.remove();
+            }
+        }
+        
+        // Set today's date as default for start date
+        document.addEventListener('DOMContentLoaded', function() {
+            const today = new Date().toISOString().split('T')[0];
+            document.querySelectorAll('input[name="start_date[]"]').forEach(input => {
+                input.value = today;
+            });
+        });
+    </script>
+</body>
+</html>

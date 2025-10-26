@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Patient Details</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: Arial; background: #f4f4f4; }
+        .navbar { background: #2196F3; color: white; padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; }
+        .navbar h2 { font-size: 24px; }
+        .navbar .nav-links { display: flex; gap: 20px; }
+        .navbar a { color: white; text-decoration: none; padding: 8px 16px; background: rgba(255,255,255,0.2); border-radius: 5px; }
+        
+        .container { max-width: 1200px; margin: 30px auto; padding: 0 20px; }
+        .patient-header { background: white; padding: 30px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); margin-bottom: 20px; }
+        .patient-header h1 { color: #333; margin-bottom: 15px; }
+        .patient-info { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 20px; }
+        .info-item { background: #f9f9f9; padding: 15px; border-radius: 5px; }
+        .info-item label { display: block; color: #666; font-size: 12px; text-transform: uppercase; margin-bottom: 5px; }
+        .info-item span { display: block; color: #333; font-size: 16px; font-weight: bold; }
+        
+        .btn { padding: 12px 24px; background: #4CAF50; color: white; text-decoration: none; border-radius: 5px; display: inline-block; }
+        .btn:hover { background: #45a049; }
+        
+        .section { background: white; padding: 25px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); margin-bottom: 20px; }
+        .section h2 { color: #333; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 2px solid #2196F3; }
+        
+        .list-item { border: 1px solid #ddd; padding: 15px; border-radius: 5px; margin-bottom: 10px; }
+        .list-item h4 { color: #333; margin-bottom: 5px; }
+        .list-item p { color: #666; font-size: 14px; margin-bottom: 3px; }
+        
+        .badge { display: inline-block; padding: 5px 10px; background: #e3f2fd; color: #2196F3; border-radius: 3px; font-size: 12px; }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <h2>🏥 Hospital Management - Doctor</h2>
+        <div class="nav-links">
+            <a href="{{ url_for('doctor_dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('doctor_appointments') }}">Appointments</a>
+            <a href="{{ url_for('doctor_patients') }}">Patients</a>
+            <a href="{{ url_for('doctor_alerts') }}">Alerts</a>
+            <a href="{{ url_for('doctor_profile') }}">Profile</a>
+            <a href="{{ url_for('logout') }}">Logout</a>
+        </div>
+    </div>
+    
+    <div class="container">
+        <div class="patient-header">
+            <h1>{{ patient.user.name }}</h1>
+            
+            <div class="patient-info">
+                <div class="info-item">
+                    <label>Email</label>
+                    <span>{{ patient.user.email }}</span>
+                </div>
+                <div class="info-item">
+                    <label>Phone</label>
+                    <span>{{ patient.user.phone }}</span>
+                </div>
+                <div class="info-item">
+                    <label>Blood Group</label>
+                    <span>{{ patient.blood_group or 'Not specified' }}</span>
+                </div>
+                <div class="info-item">
+                    <label>Age</label>
+                    <span>{{ patient.date_of_birth.strftime('%Y-%m-%d') }}</span>
+                </div>
+            </div>
+            
+            {% if patient.medical_history %}
+                <div style="margin-bottom: 10px;">
+                    <strong>Medical History:</strong> {{ patient.medical_history|join(', ') }}
+                </div>
+            {% endif %}
+            
+            {% if patient.allergies %}
+                <div style="margin-bottom: 10px;">
+                    <strong>Allergies:</strong> <span style="color: #d32f2f;">{{ patient.allergies|join(', ') }}</span>
+                </div>
+            {% endif %}
+            
+            <a href="{{ url_for('add_prescription', patient_id=patient.id) }}" class="btn">+ Add Prescription</a>
+        </div>
+        
+        <div class="section">
+            <h2>Appointments History</h2>
+            {% if appointments %}
+                {% for apt in appointments %}
+                <div class="list-item">
+                    <h4>{{ apt.appointment_date.strftime('%B %d, %Y at %I:%M %p') }}</h4>
+                    <p><strong>Reason:</strong> {{ apt.reason }}</p>
+                    <p><strong>Status:</strong> <span class="badge">{{ apt.status.upper() }}</span></p>
+                </div>
+                {% endfor %}
+            {% else %}
+                <p style="color: #666; text-align: center; padding: 20px;">No appointments found.</p>
+            {% endif %}
+        </div>
+        
+        <div class="section">
+            <h2>Prescriptions History</h2>
+            {% if prescriptions %}
+                {% for rx in prescriptions %}
+                <div class="list-item">
+                    <h4>{{ rx.created_at.strftime('%B %d, %Y') }}</h4>
+                    <p><strong>Diagnosis:</strong> {{ rx.diagnosis }}</p>
+                    <p><strong>Medicines:</strong> {{ rx.medicines|length }} medicine(s)</p>
+                    {% if rx.notes %}
+                        <p><strong>Notes:</strong> {{ rx.notes }}</p>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            {% else %}
+                <p style="color: #666; text-align: center; padding: 20px;">No prescriptions yet.</p>
+            {% endif %}
+        </div>
+    </div>
+    
+    <script>
+        // Import datetime for template
+        const datetime = { now: () => new Date() };
+    </script>
+</body>
+</html>
